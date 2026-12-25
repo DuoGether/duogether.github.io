@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DuoGether｜遊戲揪團，快速找隊友</title>
   <meta name="description" content="遊戲揪團，快速找隊友：為一款遊戲，找一位隊友。">
-  <meta name="theme-color" content="#0a141d">
+  <meta name="theme-color" content="#17153b">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://duogether.app/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/street.png" as="image">
+  <link rel="preload" href="/assets/houses.png" as="image">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://duogether.app/">
   <meta property="og:title" content="DuoGether｜遊戲揪團，快速找隊友">
@@ -20,177 +23,249 @@
   <meta property="og:locale" content="zh_TW">
   <meta name="twitter:card" content="summary_large_image">
   <style>
-    /* The app's own colours (lib/core/ui/tokens.dart); like the app, the page is always dark. */
+    /* The app's own night market (lib/core/ui/tokens.dart). Every picture is
+       drawn at the art's own size and grown by --s whole pixels. */
+    @font-face { font-family: "Cubic 11"; src: url("/assets/fonts/Cubic_11.woff2") format("woff2"); font-display: swap; }
     :root {
-      --ink900: #0a141d; --ink800: #0f1f2b; --ink700: #152a38; --ink600: #1d3848; --ink500: #2a4b5e;
-      --ivory: #f6efe2; --fog: #b9cbd3; --mist: #8fa9b5; --teal: #8ed8d2; --brass: #f2b84b; --brass-ink: #2a1c05;
-      --wordmark: linear-gradient(90deg, #fbbf24, #a3e635, #2dd4bf);
-      --gutter: 20px;
+      --ink950: #0d0a1c; --ink900: #161030; --ink800: #1f1840; --ink700: #2b2252; --ink600: #3b306b; --ink500: #584a92;
+      --ivory: #fff3dc; --fog: #dad0f2; --mist: #b3a7da; --jade: #7fe3c4; --lamp: #ffc95e; --lamp-ink: #3a1d06;
+      --bone: #fff1d6; --bone-shade: #e2c99b; --bone-ink: #2e1c12; --brick: #b4362f;
+      --sign: "Cubic 11", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --gutter: 20px; --s: 2; --n: 2;
+      /* Corners that step in like pixels. */
+      --steps: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
+        calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
+        calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px),
+        4px calc(100% - 8px), 0 calc(100% - 8px));
       color-scheme: dark;
     }
-    @media (max-width: 480px) { :root { --gutter: 16px; } }
+    @media (min-width: 720px) and (min-height: 860px) { :root { --n: 3; } }
+    @media (min-width: 1200px) and (min-height: 1200px) { :root { --s: 3; } }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--ink900); color: var(--ivory);
       font: 17px/1.7 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
     img { display: block; max-width: 100%; height: auto; }
-    a { color: var(--teal); }
-    a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter); }
-    .mark { background: var(--wordmark); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .px { image-rendering: pixelated; }
+    a { color: var(--jade); }
+    a:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+    .wrap { position: relative; max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+    h1, h2, h3, .tagline { font-family: var(--sign); font-weight: 400; }
 
-    .bar { position: sticky; top: 0; z-index: 10; background: rgba(10, 20, 29, .88); border-bottom: 1px solid var(--ink700);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-    .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
-    .bar .mark { font-size: 1.25rem; font-weight: 800; text-decoration: none; }
-    .bar nav { display: flex; align-items: center; gap: 20px; font-size: .95rem; }
-    .bar nav a { color: var(--fog); text-decoration: none; }
-    .bar nav a:hover { color: var(--ivory); }
-    .bar nav .to-get { padding: 3px 16px; border-radius: 999px; background: var(--brass); color: var(--brass-ink); font-weight: 700; }
-    .bar nav .to-get:hover { color: var(--brass-ink); }
-    @media (max-width: 480px) { .bar nav a:not(.to-get) { display: none; } }
+    /* ---- the first screen: the street itself */
+    .hero { position: relative; display: flex; flex-direction: column; min-height: max(620px, 100svh); overflow: hidden;
+      background: linear-gradient(#17153b 0 12%, #1d1947 0 24%, #251d54 0 38%, #30225f 0 50%, #3d2867 0 62%, #4d2f6c 0 74%, #60376e 0); }
+    .stars { position: absolute; inset: 0 0 45%; background:
+        radial-gradient(1.5px 1.5px at 12% 22%, #fff3dc 99%, transparent) , radial-gradient(1.5px 1.5px at 27% 58%, #fff3dc 99%, transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, #fff3dc 99%, transparent), radial-gradient(1.5px 1.5px at 58% 47%, #fff3dc 99%, transparent),
+        radial-gradient(1.5px 1.5px at 71% 18%, #fff3dc 99%, transparent), radial-gradient(1.5px 1.5px at 86% 39%, #fff3dc 99%, transparent),
+        radial-gradient(1.5px 1.5px at 94% 9%, #fff3dc 99%, transparent), radial-gradient(1.5px 1.5px at 5% 74%, #fff3dc 99%, transparent);
+      background-size: 420px 320px; animation: twinkle 5s ease-in-out infinite; }
+    .stars + .stars { background-size: 610px 410px; animation-delay: -2.5s; }
 
-    .hero { padding: 32px 0 56px; background: radial-gradient(ellipse at 75% 20%, var(--ink700), var(--ink900) 65%); }
-    .hero .wrap { display: grid; gap: 28px; align-items: center; }
-    .hero .art { order: -1; margin: 0; border: 1.5px solid var(--ink500); border-radius: 20px; overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
-    .hero .art img { width: 100%; }
-    h1 { margin: 0 0 10px; line-height: 1.2; }
-    h1 .mark { display: block; font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 800; letter-spacing: .01em; }
-    h1 .tagline { display: block; margin-top: 6px; font-size: clamp(1.45rem, 4.6vw, 2rem); letter-spacing: .04em; }
-    .lead { margin: 0 0 26px; color: var(--fog); font-size: 1.1rem; }
-    .get { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+    .top { position: relative; z-index: 3; display: flex; justify-content: flex-end; gap: 22px; padding: 16px var(--gutter) 0; font-size: .95rem; }
+    .top a { padding: 6px 2px; color: var(--fog); text-decoration: none; }
+    .top a:hover { color: var(--ivory); }
+
+    .front { position: relative; z-index: 3; margin: auto; padding: 8px var(--gutter) calc(384px + 16px); text-align: center; }
+    @media (min-width: 1200px) and (min-height: 1200px) { .front { padding-bottom: calc(580px + 16px); } }
+    h1 { margin: 0; line-height: 1.3; }
+    .name { position: relative; display: block; --w: min(calc(204px * var(--n)), calc(100vw - 12px)); width: var(--w); margin: 0 calc(50% - var(--w) / 2); filter: drop-shadow(0 6px 0 rgba(13, 10, 28, .5)); }
+    .name img { width: 100%; }
+    .name img + img { position: absolute; inset: 0; animation: blink 1.4s steps(1) infinite; }
+    .tagline { display: block; margin-top: 18px; font-size: 24px; text-shadow: 0 2px 0 var(--ink950); }
+    @media (min-width: 720px) { .tagline { font-size: 36px; } }
+    .get { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; margin-top: 14px; }
+    .badge { display: block; }
     .badge img { width: 220px; }
-    .qr { width: 104px; border-radius: 10px; }
+    .qr { width: 104px; clip-path: var(--steps); }
     /* A phone cannot scan its own screen. */
-    @media (hover: none) and (pointer: coarse) { .hero .qr { display: none; } }
-    .note { margin: 14px 0 0; color: var(--mist); font-size: .9rem; }
-    @media (min-width: 860px) {
-      .hero { padding: 72px 0 88px; }
-      .hero .wrap { grid-template-columns: 1fr 1.08fr; gap: 56px; }
-      .hero .art { order: 0; }
-    }
+    @media (hover: none) and (pointer: coarse) { .front .qr { display: none; } }
+    .note { margin: 4px 0 0; color: var(--fog); font-size: .92rem; text-shadow: 0 1px 0 var(--ink950); }
 
-    section.band { padding: 60px 0; border-top: 1px solid var(--ink700); }
+    .street { position: absolute; left: 0; right: 0; bottom: 0; height: calc(206px * var(--s)); }
+    .street > * { position: absolute; image-rendering: pixelated; background-repeat: repeat-x; background-position: 0 0; }
+    .far { left: 0; bottom: calc(69px * var(--s)); width: calc(100% + 944px * var(--s)); height: calc(209px * var(--s));
+      background-image: url("/assets/houses.png"); background-size: calc(944px * var(--s)) 100%; animation: pass-far 64s steps(944) infinite; will-change: transform; }
+    .near { left: 0; bottom: 0; width: calc(100% + 1344px * var(--s)); height: 100%;
+      background-image: url("/assets/street.png"); background-size: calc(1344px * var(--s)) 100%; animation: pass-near 36s steps(1344) infinite; will-change: transform; }
+    .walker { bottom: calc(33px * var(--s)); width: calc(80px * var(--s)); height: calc(80px * var(--s)); background-size: calc(480px * var(--s)) 100%;
+      animation: walk .96s steps(6) infinite; }
+    .walker::before { content: ""; position: absolute; left: 34%; right: 30%; bottom: 3%; height: 4%; background: rgba(13, 10, 28, .4); z-index: -1; }
+    .w1 { left: calc(50% - 82px * var(--s)); background-image: url("/assets/walk-1.png"); }
+    .w2 { left: calc(50% - 24px * var(--s)); background-image: url("/assets/walk-2.png"); animation-delay: -.4s; }
+    .w3 { left: calc(50% + 46px * var(--s)); bottom: calc(29px * var(--s)); width: calc(48px * var(--s)); height: calc(40px * var(--s));
+      background-image: url("/assets/walk-cat.png"); background-size: calc(192px * var(--s)) 100%; animation: walk-cat .62s steps(4) infinite; }
+
+    @keyframes pass-far { to { transform: translate3d(calc(-944px * var(--s)), 0, 0); } }
+    @keyframes pass-near { to { transform: translate3d(calc(-1344px * var(--s)), 0, 0); } }
+    @keyframes walk { to { background-position-x: calc(-480px * var(--s)); } }
+    @keyframes walk-cat { to { background-position-x: calc(-192px * var(--s)); } }
+    @keyframes blink { 0% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes twinkle { 50% { opacity: .35; } }
+
+    /* ---- the rest of the page */
+    .awning { height: 34px; background: repeating-linear-gradient(90deg, var(--stripe) 0 34px, var(--bone) 34px 68px); clip-path: none;
+      -webkit-mask: radial-gradient(17px 17px at 17px 17px, #000 98%, transparent) 0 0 / 34px 34px, linear-gradient(#000 0 0) 0 0 / 100% 17px no-repeat;
+      mask: radial-gradient(17px 17px at 17px 17px, #000 98%, transparent) 0 0 / 34px 34px, linear-gradient(#000 0 0) 0 0 / 100% 17px no-repeat; }
+    section.band { padding: 40px 0 76px; }
     section.band.alt { background: var(--ink800); }
-    h2 { margin: 0 0 26px; font-size: clamp(1.5rem, 4vw, 1.9rem); line-height: 1.3; }
+    h2 { margin: 0 0 28px; font-size: 36px; line-height: 1.3; text-align: center; }
+    @media (max-width: 480px) { h2 { font-size: 30px; } }
 
-    .steps { display: grid; grid-auto-flow: column; grid-auto-columns: min(64vw, 260px); gap: 20px; margin: 0 calc(-1 * var(--gutter));
-      padding: 0 var(--gutter) 14px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); }
+    .steps { display: grid; grid-auto-flow: column; grid-auto-columns: min(66vw, 264px); gap: 22px; margin: 0 calc(-1 * var(--gutter));
+      padding: 0 var(--gutter) 16px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); }
     .steps li { scroll-snap-align: start; }
-    .steps figure { margin: 0 0 14px; border: 1.5px solid var(--ink500); border-radius: 22px; overflow: hidden; background: var(--ink900);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
-    .steps h3 { display: flex; gap: 10px; align-items: center; margin: 0 0 2px; font-size: 1.1rem; line-height: 1.5; }
-    .steps .n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-      background: var(--brass); color: var(--brass-ink); font-size: .85rem; font-weight: 800; }
-    .steps p { margin: 0 0 0 36px; color: var(--fog); font-size: .95rem; }
-    @media (min-width: 860px) {
-      .steps { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; overflow: visible; }
-    }
+    .steps figure { margin: 0 0 16px; padding: 4px; background: var(--ink500); clip-path: var(--steps); }
+    .steps figure img { clip-path: var(--steps); width: 100%; }
+    .steps h3 { display: flex; gap: 12px; align-items: center; margin: 0; font-size: 24px; line-height: 1.4; }
+    .n { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; background: var(--lamp); color: var(--lamp-ink);
+      box-shadow: inset 0 3px 0 #ffe7ae, inset 0 -3px 0 #efa63c; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+        100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); font-size: 20px; }
+    .steps p { margin: 2px 0 0 46px; color: var(--fog); font-size: .98rem; }
+    @media (min-width: 900px) { .steps { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; overflow: visible; } }
+    .aside { margin: 18px 0 0; color: var(--mist); font-size: .85rem; text-align: center; }
 
-    .points { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
-    .points li { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 12px 20px;
-      border: 1.5px solid var(--ink600); border-radius: 18px; background: var(--ink900); text-align: center; font-weight: 700; line-height: 1.4; }
-    .points img { width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: var(--ink700); }
-    @media (min-width: 760px) { .points { grid-template-columns: repeat(4, 1fr); } }
+    .points { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .points li { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 10px 22px; background: var(--ink700);
+      box-shadow: inset 0 0 0 4px var(--ink500); clip-path: var(--steps); text-align: center; font-weight: 700; line-height: 1.4; }
+    .points img { width: 64px; height: 64px; }
+    @media (min-width: 760px) { .points.six { grid-template-columns: repeat(3, 1fr); } .points.four { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1040px) { .points.six { grid-template-columns: repeat(6, 1fr); } }
 
-    .games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
-    .games li { display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 8px; border: 1.5px solid var(--ink600);
-      border-radius: 999px; background: var(--ink900); font-weight: 600; }
-    .games img { width: 40px; height: 40px; }
-    @media (min-width: 640px) { .games { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 960px) { .games { grid-template-columns: repeat(6, 1fr); } }
+    .cast { display: grid; grid-template-columns: repeat(4, 80px); justify-content: center; justify-items: center; gap: 6px 0; margin: 0; padding: 0; list-style: none;
+      background: repeating-linear-gradient(transparent 0 66px, var(--ink600) 66px 80px, transparent 80px 86px); }
+    @media (max-width: 359px) { .cast { margin: 0 calc(-1 * var(--gutter)); } }
+    @media (min-width: 721px) { .cast { grid-template-columns: repeat(8, 80px); gap: 6px 4px; } }
+    @media (min-width: 1120px) { .cast { grid-template-columns: repeat(8, 128px); gap: 18px 6px; background: none; } }
+    .cast li { --c: 1; width: calc(80px * var(--c)); height: calc(80px * var(--c)); image-rendering: pixelated; background: url("/assets/cast.png") calc(-80px * var(--c) * var(--i)) 0 / calc(1280px * var(--c)) auto;
+      animation: wave 9s steps(1) infinite; animation-delay: calc(var(--i) * -3.7s); }
+    @media (min-width: 1120px) { .cast li { --c: 2; margin: 0 -16px; } }
+    .cast li:hover { animation: none; background-position-y: calc(-80px * var(--c)); }
+    @keyframes wave { 0% { background-position-y: 0; } 84% { background-position-y: calc(-80px * var(--c)); } }
 
-    #get { text-align: center; }
-    #get h2 { margin-bottom: 22px; }
-    #get .get { justify-content: center; }
+    .games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .games li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff4d6; color: var(--bone-ink); font: 24px/1.2 var(--sign);
+      border: 4px solid #2b1717; box-shadow: inset 0 0 0 4px var(--sign-edge), 0 0 28px rgba(255, 199, 102, .28); }
+    .games img { width: 64px; height: 64px; image-rendering: pixelated; }
+    @media (max-width: 480px) { .games li { flex-direction: column; gap: 4px; padding: 12px 6px; font-size: 22px; } }
+    @media (min-width: 760px) { .games { grid-template-columns: repeat(3, 1fr); } }
+
+    #get { padding-bottom: 0; background: var(--ink950); text-align: center; }
+    #get .get { margin: 0 0 6px; }
     #get .qr { width: 132px; }
+    #get figure { margin: 34px auto 0; width: min(100%, 810px); }
+    @media (min-width: 840px) { #get figure { clip-path: var(--steps); } }
+    #get figure img { width: 100%; }
 
-    footer { padding: 26px 0 40px; border-top: 1px solid var(--ink700); font-size: .88rem; }
-    footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    footer { padding: 26px 0 40px; background: var(--ink950); font-size: .9rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
     footer a { color: var(--mist); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before { animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header class="bar">
-    <div class="wrap">
-      <a class="mark" href="/">DuoGether</a>
-      <nav aria-label="這一頁">
-        <a href="#how">怎麼玩</a>
-        <a href="#safety">安全</a>
-        <a class="to-get" href="#get">下載</a>
-      </nav>
+  <header class="hero">
+    <div class="stars"></div><div class="stars"></div>
+    <nav class="top" aria-label="這一頁">
+      <a href="#how">怎麼玩</a>
+      <a href="#games">遊戲</a>
+      <a href="#safety">安全</a>
+      <a href="#get">下載</a>
+    </nav>
+    <div class="front">
+      <h1>
+        <span class="name"><img class="px" src="/assets/sign.png" width="204" height="56" alt="DuoGether"><img class="px" src="/assets/sign-blink.png" width="204" height="56" alt=""></span>
+        <span class="tagline">遊戲揪團，快速找隊友</span>
+      </h1>
+      <div class="get">
+        <a class="badge play" href="https://play.google.com/store/apps/details?id=app.duogether"><img src="/assets/google-play-badge.png" width="646" height="250" alt="在 Google Play 立即下載"></a>
+        <img class="qr" src="/assets/play-qr.svg" width="41" height="41" alt="Google Play 下載 QR code">
+      </div>
+      <p class="note">只支援 Android</p>
+    </div>
+    <div class="street" role="img" aria-label="像素風格的夜市街：兩位玩家和一隻貓走過一攤一攤亮著招牌的遊戲攤位">
+      <div class="far"></div>
+      <div class="near"></div>
+      <div class="walker w1"></div>
+      <div class="walker w2"></div>
+      <div class="walker w3"></div>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <h1><span class="mark">DuoGether</span><span class="tagline">遊戲揪團，快速找隊友</span></h1>
-          <p class="lead">為一款遊戲，找一位隊友。</p>
-          <div class="get">
-            <a class="badge play" href="https://play.google.com/store/apps/details?id=app.duogether"><img src="/assets/google-play-badge.png" width="646" height="250" alt="在 Google Play 立即下載"></a>
-            <img class="qr" src="/assets/play-qr.svg" width="41" height="41" alt="Google Play 下載 QR code">
-          </div>
-          <p class="note">＊只支援 Android</p>
-        </div>
-        <figure class="art"><img src="/assets/scene.webp" width="1216" height="784" alt="像素風格的房間裡，兩位玩家舉手歡呼"></figure>
-      </div>
-    </section>
-
-    <section class="band alt" id="how">
+    <section class="band" id="how">
       <div class="wrap">
         <h2>怎麼玩</h2>
         <ol class="steps">
           <li>
-            <figure><img src="/assets/step-board.webp" width="480" height="1067" loading="lazy" alt="遊戲榜上的募集卡"></figure>
-            <h3><span class="n">1</span>挑一款遊戲</h3>
-            <p>看看誰在找人</p>
+            <figure><img src="/assets/step-street.webp" width="540" height="1201" loading="lazy" alt="遊戲榜：一條夜市街，亮著的攤位有人在找隊友"></figure>
+            <h3><span class="n">1</span>逛一攤</h3>
+            <p>挑一款你在玩的</p>
           </li>
           <li>
-            <figure><img src="/assets/step-editor.webp" width="480" height="1067" loading="lazy" alt="發布募集卡"></figure>
-            <h3><span class="n">2</span>發一張募集卡</h3>
-            <p>或申請別人的</p>
+            <figure><img src="/assets/step-editor.webp" width="540" height="1201" loading="lazy" alt="發布募集：選遊戲、時間和一句話"></figure>
+            <h3><span class="n">2</span>貼一張</h3>
+            <p>或申請別人的募集</p>
           </li>
           <li>
-            <figure><img src="/assets/step-applicants.webp" width="480" height="1067" loading="lazy" alt="加入申請，每位旁邊有略過與接受"></figure>
-            <h3><span class="n">3</span>選你的隊友</h3>
-            <p>接受才算組隊</p>
+            <figure><img src="/assets/step-applicant.webp" width="540" height="1201" loading="lazy" alt="看一位申請者的檔案，選擇接受並組隊或不選這位"></figure>
+            <h3><span class="n">3</span>選一位</h3>
+            <p>你決定跟誰玩</p>
           </li>
           <li>
-            <figure><img src="/assets/step-room.webp" width="480" height="1067" loading="lazy" alt="配對房間裡兩人的訊息"></figure>
-            <h3><span class="n">4</span>進房間約時間</h3>
-            <p>交換遊戲 ID</p>
+            <figure><img src="/assets/step-room.webp" width="540" height="1201" loading="lazy" alt="配對房間：兩人坐在一張桌子旁聊天"></figure>
+            <h3><span class="n">4</span>開打</h3>
+            <p>坐下來，約個時間</p>
           </li>
         </ol>
+        <p class="aside">示意畫面</p>
+      </div>
+    </section>
+
+    <div class="awning" style="--stripe: #35c0ba"></div>
+    <section class="band alt">
+      <div class="wrap">
+        <h2>不用勉強</h2>
+        <ul class="points six">
+          <li><img src="/assets/icon-no-gender.svg" width="64" height="64" alt="">不公開性別</li>
+          <li><img src="/assets/icon-no-mic.svg" width="64" height="64" alt="">不用開麥</li>
+          <li><img src="/assets/icon-no-hurry.svg" width="64" height="64" alt="">不用馬上回</li>
+          <li><img src="/assets/icon-leave.svg" width="64" height="64" alt="">隨時能走</li>
+          <li><img src="/assets/icon-you-choose.svg" width="64" height="64" alt="">你決定跟誰玩</li>
+          <li><img src="/assets/icon-free.svg" width="64" height="64" alt="">免費・無廣告</li>
+        </ul>
       </div>
     </section>
 
     <section class="band">
       <div class="wrap">
-        <h2>不一樣的地方</h2>
-        <ul class="points">
-          <li><img src="/assets/icon-people.svg" width="64" height="64" alt="">一次一位隊友</li>
-          <li><img src="/assets/icon-how_to_reg.svg" width="64" height="64" alt="">你決定跟誰玩</li>
-          <li><img src="/assets/icon-visibility_off.svg" width="64" height="64" alt="">不公開個資</li>
-          <li><img src="/assets/icon-money_off.svg" width="64" height="64" alt="">免費・無廣告</li>
+        <h2>選一個角色</h2>
+        <ul class="cast" role="img" aria-label="十六個可以選的像素角色">
+          <li style="--i:0"></li><li style="--i:1"></li><li style="--i:2"></li><li style="--i:3"></li>
+          <li style="--i:4"></li><li style="--i:5"></li><li style="--i:6"></li><li style="--i:7"></li>
+          <li style="--i:8"></li><li style="--i:9"></li><li style="--i:10"></li><li style="--i:11"></li>
+          <li style="--i:12"></li><li style="--i:13"></li><li style="--i:14"></li><li style="--i:15"></li>
         </ul>
       </div>
     </section>
 
-    <section class="band alt">
+    <div class="awning" style="--stripe: #e5604c"></div>
+    <section class="band alt" id="games">
       <div class="wrap">
         <h2>可以找隊友的遊戲</h2>
         <ul class="games">
-          <li><img src="/assets/emblem-valorant.png" width="128" height="128" alt="">特戰英豪</li>
-          <li><img src="/assets/emblem-lol.png" width="128" height="128" alt="">英雄聯盟</li>
-          <li><img src="/assets/emblem-aov.png" width="128" height="128" alt="">傳說對決</li>
-          <li><img src="/assets/emblem-deltaforce.png" width="128" height="128" alt="">三角洲行動</li>
-          <li><img src="/assets/emblem-apex.png" width="128" height="128" alt="">Apex 英雄</li>
-          <li><img src="/assets/emblem-ow2.png" width="128" height="128" alt="">鬥陣特攻</li>
+          <li style="--sign-edge: #e5604c"><img src="/assets/emblem-valorant.png" width="128" height="128" alt="">特戰英豪</li>
+          <li style="--sign-edge: #4cc3e0"><img src="/assets/emblem-lol.png" width="128" height="128" alt="">英雄聯盟</li>
+          <li style="--sign-edge: #e9c46a"><img src="/assets/emblem-aov.png" width="128" height="128" alt="">傳說對決</li>
+          <li style="--sign-edge: #7fb069"><img src="/assets/emblem-deltaforce.png" width="128" height="128" alt="">三角洲行動</li>
+          <li style="--sign-edge: #f08a24"><img src="/assets/emblem-apex.png" width="128" height="128" alt="">Apex 英雄</li>
+          <li style="--sign-edge: #4fa3e8"><img src="/assets/emblem-ow2.png" width="128" height="128" alt="">鬥陣特攻</li>
         </ul>
       </div>
     </section>
@@ -198,24 +273,25 @@
     <section class="band" id="safety">
       <div class="wrap">
         <h2>安全</h2>
-        <ul class="points">
-          <li><img src="/assets/icon-18_up_rating.svg" width="64" height="64" alt="">限 18 歲以上</li>
+        <ul class="points four">
+          <li><img src="/assets/icon-adult.svg" width="64" height="64" alt="">限 18 歲以上</li>
           <li><img src="/assets/icon-block.svg" width="64" height="64" alt="">一鍵封鎖</li>
-          <li><img src="/assets/icon-flag.svg" width="64" height="64" alt="">檢舉有人審查</li>
-          <li><img src="/assets/icon-person_remove.svg" width="64" height="64" alt="">隨時刪除帳號</li>
+          <li><img src="/assets/icon-report.svg" width="64" height="64" alt="">檢舉有人審查</li>
+          <li><img src="/assets/icon-delete.svg" width="64" height="64" alt="">隨時刪除帳號</li>
         </ul>
       </div>
     </section>
 
-    <section class="band alt" id="get">
+    <section class="band" id="get">
       <div class="wrap">
-        <h2>下載 DuoGether</h2>
+        <h2>找一位隊友</h2>
         <div class="get">
           <a class="badge play" href="https://play.google.com/store/apps/details?id=app.duogether"><img src="/assets/google-play-badge.png" width="646" height="250" alt="在 Google Play 立即下載"></a>
           <img class="qr" src="/assets/play-qr.svg" width="41" height="41" alt="Google Play 下載 QR code">
         </div>
-        <p class="note">＊只支援 Android</p>
+        <p class="note">只支援 Android</p>
       </div>
+      <figure><img class="px" src="/assets/table.png" width="270" height="216" loading="lazy" alt="兩位玩家坐在夜市的桌子旁，舉起珍珠奶茶，旁邊趴著一隻貓"></figure>
     </section>
   </main>
 
