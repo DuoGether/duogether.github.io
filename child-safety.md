@@ -6,7 +6,7 @@ permalink: /child-safety/
 # DuoGether 兒少安全標準
 
 - 適用的 App：DuoGether（Google Play 套件名稱 `app.duogether`）
-- 版本：1.0（2026 年 10 月 10 日生效）
+- 版本：1.1（2026 年 12 月 25 日生效）
 - 營運者：DuoGether
 - 兒少安全聯絡窗口：support@duogether.app
 
@@ -34,7 +34,8 @@ DuoGether 僅開放給 18 歲以上的玩家，在 Google Play 設定為 18 歲�
 
 ## 四、怎麼檢舉
 
-- **在 App 內**：在玩家檔案、募集卡、簡介或單則房間訊息上選擇「檢舉」，原因選「兒少安全」。
+- **在 App 內，針對某位玩家或某則內容**：在玩家檔案、募集卡、簡介或單則房間訊息上選擇「檢舉」，原因選「兒少安全」。
+- **在 App 內，其他任何兒少安全問題**：打開「我的檔案 → 意見與回報」（設定頁最上面、登入後的第一頁也有），類別選「兒少安全」，寫下你知道的事，再按「送出」。登入後就能使用，不必離開 App。
 - **不在 App 內**：寄信到 support@duogether.app，主旨寫「兒少安全」。
 - **有人有立即的危險**：請先報警（110），或撥打 113 保護專線。
 
@@ -48,3 +49,11 @@ DuoGether 僅開放給 18 歲以上的玩家，在 Google Play 設定為 18 歲�
 ## 六、聯絡窗口
 
 兒少安全相關的問題、通報或執法機關的聯繫，請寄到 support@duogether.app。
+
+## English summary
+
+DuoGether has zero tolerance for child sexual abuse and exploitation (CSAE) and child sexual abuse material (CSAM). The app is for adults aged 18 and over. Sexualising minors, grooming, sextortion, trafficking, and sharing, seeking or linking to CSAM are prohibited.
+
+- **Report inside the app**: open the Me tab (我的檔案, the third tab), tap Feedback and report (意見與回報), choose Child safety (兒少安全), write what happened and tap Send (送出). A case number confirms it. The same page is the first item in Settings (設定) and is linked from the first page after signing in; it never leaves the app. A player, a card, a bio or a single message can also be reported (檢舉) where it appears.
+- **What we do**: child-safety reports are reviewed first, by a person. Confirmed content is removed, the account is permanently disabled, and we report to the authorities as Taiwan's law requires.
+- **Child safety contact**: support@duogether.app
